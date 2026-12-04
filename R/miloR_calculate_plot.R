@@ -113,13 +113,15 @@
 #' @importFrom utils combn write.csv
 #' @export
 miloR_calculate_plot <- function(seurat,
+                                 assay = "RNA",
                                  cell_type_col = "Celltype",
                                  group_col = "group",
                                  reduction = "umap.harmony", 
                                  celltype_colors = basicR::get_colors(number = 50.1),
                                  continuous_colors = c("#070091","lightgrey","#910000"),
                                  formats = c("pdf","png"),
-                                 output_dir = "03_Celltype_Marker"
+                                 output_dir = "03_Celltype_Marker",
+                                 file_prefix = "07"
                                 ){
     
     suppressPackageStartupMessages({
@@ -153,7 +155,7 @@ miloR_calculate_plot <- function(seurat,
         Idents(subseurat) <- subseurat@meta.data[[group_col]]
         
         #miloR输入对象是SingleCellExperiment，所以我们是常用的seurat对象的话，转化一下
-        seurat_sc <- as.SingleCellExperiment(subseurat)
+        seurat_sc <- as.SingleCellExperiment(subseurat,assay = assay)
         scmilo <- miloR::Milo(seurat_sc)
     
         # 2. 构建KNN-Graph
@@ -202,7 +204,7 @@ miloR_calculate_plot <- function(seurat,
               plot.margin = margin(t = 10,r = 10,b = 5,l = 5,unit = "mm")
              ) -> p2
         basicR::save_figure(obj = p2,
-                            filename =  file.path(output_dir,paste0("07_Celltype_Cell_OR_milo_by_group_",paste(group_combinations[[i]],collapse = "_"))),
+                            filename =  file.path(output_dir,paste0(file_prefix,"_Celltype_Cell_OR_milo_by_group_",paste(group_combinations[[i]],collapse = "_"))),
                             width = 6.5,
                             height = 5.5,
                             res = 600,
@@ -214,7 +216,7 @@ miloR_calculate_plot <- function(seurat,
         da_results <- annotateNhoods(scmilo, da_results, coldata_col = cell_type_col)
         celltype_newlevels <- intersect(rev(levels(subseurat@meta.data[[cell_type_col]])),da_results$Celltype)
         da_results$Celltype <- factor(da_results$Celltype,levels = celltype_newlevels)
-        write.csv(da_results,file = file.path(output_dir,paste0("07_Celltype_Cell_Beeswarm_and_Boxplots_by_group_",paste(group_combinations[[i]],collapse = "_"),".csv")))
+        write.csv(da_results,file = file.path(output_dir,paste0(file_prefix,"_Celltype_Cell_Beeswarm_and_Boxplots_by_group_",paste(group_combinations[[i]],collapse = "_"),".csv")))
     
         plotDAbeeswarm(da_results, group.by = "Celltype", alpha = 1) +
             scale_color_gradient2(midpoint = 0, low = continuous_colors[1], mid = continuous_colors[2], high = continuous_colors[3], space = "Lab") +
@@ -231,7 +233,7 @@ miloR_calculate_plot <- function(seurat,
                  ) -> p2
         p2$layers[[1]]$aes_params$size <- 0.7  # 修改点大小
         basicR::save_figure(obj = p2,
-                            filename = file.path(output_dir,paste0("07_Celltype_Cell_Beeswarm_and_Boxplots_by_group_",paste(group_combinations[[i]],collapse = "_"))),
+                            filename = file.path(output_dir,paste0(file_prefix,"_Celltype_Cell_Beeswarm_and_Boxplots_by_group_",paste(group_combinations[[i]],collapse = "_"))),
                             width = 6.5,
                             height = 6,
                             res = 600,
