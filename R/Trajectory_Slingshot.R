@@ -800,9 +800,9 @@ Trajectory_Slingshot <- function(seurat,
     nchr_max_bp_kegg <- max(nchr_max_bp,nchr_max_kegg)
     if(nchr_max_bp_kegg > 130){ wordwrap = TRUE}else{ wordwrap = FALSE } 
     if(wordwrap){        
-        heatmap_width <-  10 + 2 * length(lineage_labels) 
+        heatmap_width <-  11 + 2 * length(lineage_labels) 
     }else{
-        heatmap_width <-  4 + 3 * length(lineage_labels) + nchr_max_bp_kegg * 0.1
+        heatmap_width <-  6 + 3 * length(lineage_labels) + nchr_max_bp_kegg * 0.1
     }
     heatmap_height <- 5 + 0.01 * topn_genes
             
